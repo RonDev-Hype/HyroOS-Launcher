@@ -11,6 +11,9 @@ import android.text.TextUtils
 import android.view.*
 import android.widget.*
 import kotlin.math.roundToInt
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
 
 const val GREEN = 0xFF2BFF00.toInt()
 
@@ -142,4 +145,55 @@ class RoundBtn(c: Context, val kind: Int) : View(c) {
             cv.drawCircle(cx, cy + r * .04f, r * .2f, p)
         }
     }
+}
+
+class SwipeFrame(c: Context, val onRight: () -> Unit) : FrameLayout(c) {
+    private var x0 = 0f; private var y0 = 0f; private var done = false
+    override fun onInterceptTouchEvent(e: MotionEvent): Boolean {
+        when (e.actionMasked) {
+            MotionEvent.ACTION_DOWN -> { x0 = e.x; y0 = e.y; done = false }
+            MotionEvent.ACTION_MOVE -> if (!done && e.x - x0 > context.dp(70) && (e.x - x0) > Math.abs(e.y - y0) * 1.6f) { done = true; onRight(); return true }
+        }
+        return false
+    }
+}
+
+class BatteryRing(c: Context) : View(c) {
+    var level = 50
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
+    private val t = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; typeface = Typeface.DEFAULT_BOLD }
+    override fun onDraw(cv: Canvas) {
+        val d = minOf(width, height) * 0.46f; val w = d * 0.12f
+        p.strokeWidth = w; p.color = 0x44FFFFFF
+        val r = RectF(w, w, d, d)
+        cv.drawArc(r, 0f, 360f, false, p)
+        p.color = if (level <= 20) 0xFFFF453A.toInt() else 0xFF30D158.toInt()
+        cv.drawArc(r, -90f, 360f * level / 100f, false, p)
+        t.textSize = height * 0.2f
+        cv.drawText("$level%", w, height - height * 0.08f, t)
+    }
+}
+
+fun calendarView(c: Context): LinearLayout {
+    val cal = Calendar.getInstance(); val today = cal.get(Calendar.DAY_OF_MONTH)
+    val box = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; setPadding(c.dp(8), c.dp(6), c.dp(8), c.dp(6)) }
+    box.addView(TextView(c).apply {
+        text = SimpleDateFormat("MMMM", Locale.getDefault()).format(cal.time).uppercase()
+        textSize = 9f; setTextColor(0xFFFF5A52.toInt()); typeface = Typeface.DEFAULT_BOLD
+    })
+    cal.set(Calendar.DAY_OF_MONTH, 1)
+    val n = cal.getActualMaximum(Calendar.DAY_OF_MONTH)
+    var d = 1 - (cal.get(Calendar.DAY_OF_WEEK) - 1)
+    repeat(6) {
+        val row = LinearLayout(c)
+        repeat(7) {
+            row.addView(TextView(c).apply {
+                textSize = 8f; gravity = Gravity.CENTER; setTextColor(Color.WHITE); text = if (d in 1..n) "$d" else ""
+                if (d == today) background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFFFF3B30.toInt()) }
+            }, LinearLayout.LayoutParams(0, -1, 1f))
+            d++
+        }
+        box.addView(row, LinearLayout.LayoutParams(-1, 0, 1f))
+    }
+    return box
 }

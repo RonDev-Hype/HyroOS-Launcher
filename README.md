@@ -10,7 +10,7 @@ Switch your System Launcher, Poco Launcher, or any other launcher to **HyroOS**.
 True liquid glass. Buttery animations. Total control.
 
 ![Android](https://img.shields.io/badge/Android-8.0%2B-2BFF00?style=for-the-badge&logo=android&logoColor=black)
-![Version](https://img.shields.io/badge/Version-3.0-white?style=for-the-badge)
+![Version](https://img.shields.io/badge/Version-4.0-white?style=for-the-badge)
 
 </div>
 
@@ -27,6 +27,9 @@ HyroOS makes HyperOS-style launchers feel 10x better: a smooth phone that looks 
 | **Liquid Glass** | Frosted glass panels with live wallpaper blur (Android 12+) |
 | **Home Screen styles** | Columns, icon size, icon shapes (circle, squircle, square), names on/off, wallpaper dim and blur |
 | **Widgets** | Clock and battery widgets |
+| **V4 Home** | Battery ring + Calendar widgets, page dots, App Library (swipe left, crossfade), glass dock |
+| **V4 Lock Screen** | Giant clock on black, wallpaper reveal, handwritten greeting, battery pill, notification count |
+| **V4 Control Center** | iOS-style tiles, brightness and volume sliders, music controls, flashlight |
 | **Smooth folders** | Auto folders (Games, Social, Media, Work) that pop open from the icon |
 | **App open animation** | Center zoom: the icon slowly grows and glides to the center, fills the screen, then the app opens instantly with no system animation. Classic mode still available |
 | **Animation settings** | Every timing 1 to 2000 ms (tap a number to type it), easing, pause, icon size, corners, 7 presets, live preview |

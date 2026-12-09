@@ -7,8 +7,10 @@ import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.view.Gravity
 import android.text.InputType
 import android.view.inputmethod.InputMethodManager
 import android.widget.*
@@ -20,8 +22,15 @@ class SettingsActivity : Activity() {
     override fun onCreate(s: Bundle?) {
         super.onCreate(s)
         box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(14), dp(40), dp(14), dp(40)) }
-        setContentView(ScrollView(this).apply { setBackgroundColor(0xFF0A0A0A.toInt()); addView(box) })
-        box.addView(TextView(this).apply { text = "HyroOS"; textSize = 32f; typeface = Typeface.DEFAULT_BOLD; setTextColor(Color.WHITE); setPadding(dp(6), 0, 0, 0) })
+        setContentView(ScrollView(this).apply { setBackgroundColor(0x99000000.toInt()); addView(box) })
+        if (Build.VERSION.SDK_INT >= 31) try { window.setBackgroundBlurRadius(dp(45)) } catch (e: Exception) {}
+        val top = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(0, 0, 0, dp(8)) }
+        top.addView(TextView(this).apply {
+            text = "\u2039"; textSize = 28f; gravity = Gravity.CENTER; setTextColor(Color.WHITE); background = glass(this@SettingsActivity, 24)
+            setOnClickListener { finish() }
+        }, LinearLayout.LayoutParams(dp(48), dp(48)))
+        top.addView(TextView(this).apply { text = "HyroOS Settings"; textSize = 22f; typeface = Typeface.DEFAULT_BOLD; setTextColor(Color.WHITE); setPadding(dp(14), 0, 0, 0) })
+        box.addView(top)
         box.addView(TextView(this).apply { text = "Tap any number to type an exact value"; textSize = 13f; setTextColor(0x99FFFFFF.toInt()); setPadding(dp(6), 0, 0, dp(6)) })
 
         head("Home screen")
@@ -35,10 +44,11 @@ class SettingsActivity : Activity() {
         toggle("Dock (Phone, Messages, Browser, Camera)", "dock", true)
         toggle("Search pill", "search", true)
         toggle("Widgets", "widgets", true)
-        choice("Clock widget", "cstyle", listOf("Tall", "Glass", "Off"), 0)
+        choice("Clock widget", "cstyle", listOf("Tall", "Glass", "Widgets", "Off"), 0)
         slider("Tall clock size", "hcs", 50, 130, 88)
         toggle("Battery widget", "battw", true)
         toggle("Haptic feedback", "haptic", true)
+        toggle("App Library (swipe left)", "lib", true)
         toggle("Double tap to lock", "dtl", false)
 
         head("Wallpaper and glass")
@@ -63,6 +73,7 @@ class SettingsActivity : Activity() {
         slider("Center zoom: icon size (dp)", "cs", 40, 360, 120)
         slider("Center zoom: final corner", "ce", 0, 120, 36)
         toggle("Fade icon while filling", "ifade", true)
+        toggle("Close with reverse center zoom", "cclose", true)
         slider("Duration (ms) / close", "dur", 1, 2000, 400)
         slider("Response", "resp", 0, 100, 60)
         slider("Smoothness", "smooth", 0, 10, 6)
@@ -77,6 +88,12 @@ class SettingsActivity : Activity() {
         choice("Clock", "lstyle", listOf("Tall", "Classic", "Left"), 0)
         slider("Clock size", "lcs", 60, 170, 110)
         slider("Background dim", "ldim", 0, 90, 35)
+        toggle("Intro: clock on black, then reveal", "intro", true)
+        btn("Greeting text (empty = off)") {
+            val et = EditText(this).apply { setText(Prefs.sp(this@SettingsActivity).getString("hello", "hello")) }
+            AlertDialog.Builder(this).setTitle("Handwritten greeting").setView(et)
+                .setPositiveButton("OK") { _, _ -> Prefs.sp(this).edit().putString("hello", et.text.toString()).apply() }.setNegativeButton("Cancel", null).show()
+        }
         toggle("Notifications on lock screen", "lnotif", true)
         toggle("Torch and camera buttons", "lbtn", true)
         slider("Fingerprint button size", "fpsize", 48, 120, 76)
@@ -100,6 +117,9 @@ class SettingsActivity : Activity() {
 
         head("Gestures")
         cur.addView(label("Swipe down from top-left: Notification Center\nSwipe down from top-right: Control Center\nSwipe down from top-middle: Lock Screen\nSwipe up from the bottom: Recents\nDouble tap (optional): Lock Screen\nHold the home screen: this Settings page", 14f))
+
+        head("About")
+        cur.addView(label("HyroOS Launcher 4.0\nGlass home, App Library, control center, reveal lock screen.", 14f))
 
         head("Reset")
         btn("Reset all settings") {
