@@ -1,0 +1,63 @@
+name: Build HyroOS Launcher
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Start build log
+        shell: bash
+        run: |
+          {
+            echo "HyroOS build log"; date
+            echo "ANDROID_HOME=$ANDROID_HOME"
+            java -version 2>&1
+            ls "$ANDROID_HOME/platforms" 2>&1
+          } > build.log
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: 8.7
+      - name: Accept Android licenses
+        shell: bash
+        run: |
+          set +o pipefail
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >> build.log 2>&1 || true
+      - name: Arrange project
+        shell: bash
+        run: |
+          A=app/src/main
+          mkdir -p $A/java/com/hyroos/launcher $A/res/values $A/res/xml $A/res/drawable-nodpi $A/res/mipmap-xxxhdpi
+          cp *.kt $A/java/com/hyroos/launcher/
+          cp AndroidManifest.xml $A/
+          cp styles.xml $A/res/values/
+          cp method.xml $A/res/xml/
+          cp logo.png $A/res/drawable-nodpi/hyroos_logo.png
+          cp logo.png $A/res/mipmap-xxxhdpi/ic_launcher.png
+          cp app-build.gradle app/build.gradle
+          echo "Project arranged" >> build.log
+      - name: Build APK
+        shell: bash
+        run: gradle assembleDebug --stacktrace 2>&1 | tee -a build.log
+      - name: Collect APK
+        if: success()
+        run: mkdir -p out && cp app/build/outputs/apk/debug/app-debug.apk out/HyroOS-Launcher.apk
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: Build log
+          path: build.log
+          if-no-files-found: warn
+      - name: Upload launcher apk
+        if: success()
+        uses: actions/upload-artifact@v5
+        with:
+          name: Launcher apk
+          path: out/HyroOS-Launcher.apk
