@@ -462,7 +462,7 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun showControl() = sheet { card ->
+    private fun showControl(): Unit = sheet { card ->
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val air = Settings.Global.getInt(contentResolver, Settings.Global.AIRPLANE_MODE_ON, 0) == 1
         val wifi = try { (applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager).isWifiEnabled } catch (e: Exception) { false }
